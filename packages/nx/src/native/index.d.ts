@@ -1224,6 +1224,8 @@ export interface NativeOrchestratorOptions {
   bail: boolean
   doNotSkipCache: boolean
   tuiEnabled: boolean
+  /** `picocolors`' `isColorSupported` */
+  colorSupported: boolean
   cacheFailures: boolean
   batch?: boolean
   initiatingTaskIds: Array<string>
