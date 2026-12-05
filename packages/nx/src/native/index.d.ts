@@ -1220,6 +1220,9 @@ export interface NativeBatchMode {
 export interface NativeOrchestratorOptions {
   /** Something in JS listens for task pids; see `TaskIOService` */
   notifyTaskPids: boolean
+  /** Something in JS listens for task hash inputs; see `TaskIOService` */
+  collectTaskInputs: boolean
+  workspaceRoot: string
   parallel: number
   bail: boolean
   doNotSkipCache: boolean
@@ -1255,6 +1258,8 @@ export interface NativeOrchestratorTaskStatic {
   hash?: string
   /** `hashTaskCommand`, for a task without a custom hasher */
   commandHash?: string
+  /** `getOwnerTargetForTask` where it is not the task's own target */
+  envOwnerTarget?: Array<string>
 }
 
 export interface NativeProbeVerdict {
@@ -1341,6 +1346,7 @@ export interface OrchestratorTask {
   project: string
   target: string
   configuration?: string
+  projectRoot?: string
   continuous: boolean
   parallelism: boolean
   cache: boolean
