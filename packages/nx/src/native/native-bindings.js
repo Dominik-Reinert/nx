@@ -847,6 +847,7 @@ module.exports.LogMatcher = nativeBinding.LogMatcher
 module.exports.NativeLifeCycles = nativeBinding.NativeLifeCycles
 module.exports.NativeTaskOrchestrator = nativeBinding.NativeTaskOrchestrator
 module.exports.NativeTasksSchedule = nativeBinding.NativeTasksSchedule
+module.exports.NativeTerminalOutput = nativeBinding.NativeTerminalOutput
 module.exports.NxCache = nativeBinding.NxCache
 module.exports.NxConsolePreferences = nativeBinding.NxConsolePreferences
 module.exports.NxPluginCapabilities = nativeBinding.NxPluginCapabilities
