@@ -1493,6 +1493,7 @@ export interface NativeTerminalResult {
 
 export interface NativeTerminalTask {
   id: string
+  project: string
   continuous: boolean
   /** `getPrintableCommandArgsForTask(task).join(' ')` */
   command: string
