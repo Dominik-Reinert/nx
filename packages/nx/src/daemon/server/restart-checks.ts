@@ -1,6 +1,6 @@
 import type { Server, Socket } from 'net';
 import { relative } from 'path';
-import type { ChangeBatch, FileData, WatchEvent } from '../../native';
+import type { FileData, WatchEvent } from '../../native';
 import { normalizePath } from '../../utils/path';
 import { workspaceRoot } from '../../utils/workspace-root';
 import { getDaemonProcessIdSync, serverProcessJsonPath } from '../cache';
@@ -29,17 +29,6 @@ export const relativeServerProcess = normalizePath(
 /** The paths out of a list of files and their hashes. */
 export function fileNames(files: FileData[]): string[] {
   return files.map(({ file }) => file);
-}
-
-/**
- * The ignore rules are fixed when the workspace context walks, so an
- * ignore-file edit needs a daemon restart to take effect. True when it stopped
- * the daemon.
- */
-export function restartDaemonIfIgnoreRulesChanged(batch: ChangeBatch): boolean {
-  if (!batch.ignoreRulesChanged) return false;
-  stopDaemon('Stopping the daemon the set of ignored files changed (native)');
-  return true;
 }
 
 /**
