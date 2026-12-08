@@ -424,9 +424,10 @@ export declare class TaskOrchestrator {
 }
 
 export declare class TasksSchedule {
-  constructor(graph: OrchestratorTaskGraph, probedProducers: Record<string, Array<string>>)
+  constructor(graph: OrchestratorTaskGraph, probedProducers: Record<string, Array<string>>, facts: Array<ScheduleFacts>)
   init(estimatedTaskTimings: Record<string, number>, projectDependencies: Record<string, number>): void
-  scheduleNextTasks(batchMode: BatchMode, oracle: { executorName(taskId: string): string | null; batchExecutorInfo(taskId: string): BatchExecutorInfo; hasReadyWhenConfig(taskId: string): boolean; readinessElsewhere(producerId: string): TaskReadiness | null; onReadinessHold(producerId: string): void }): void
+  /** The producers it held tasks back on, in order */
+  scheduleNextTasks(batchMode: BatchMode, readinessElsewhere: Record<string, TaskReadiness>): Array<string>
   markContinuousTaskStarted(taskId: string): void
   markReady(taskId: string): void
   markReadinessFailed(taskId: string): void
@@ -694,11 +695,6 @@ export interface AffectedTasksOptions {
   selectivelyHashTsConfig: boolean
   /** Whether to return why each task was reached, for `--explain`. */
   explain: boolean
-}
-
-export interface BatchExecutorInfo {
-  hasBatchImplementation: boolean
-  preferBatch: boolean
 }
 
 export interface BatchInfo {
@@ -1641,6 +1637,16 @@ export interface ScheduledBatch {
   dependencies: Array<Array<TaskGraphEdge>>
   continuousDependencies: Array<Array<TaskGraphEdge>>
   roots: Array<string>
+}
+
+/** What `TaskStatic` tells the schedule about a task */
+export interface ScheduleFacts {
+  executorName?: string
+  executorNameError?: string
+  hasBatchImplementation: boolean
+  preferBatch: boolean
+  batchInfoError?: string
+  hasReadyWhenConfig: boolean
 }
 
 /**
