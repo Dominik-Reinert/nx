@@ -391,7 +391,7 @@ export declare class TaskIOService {
 export type TaskIoService = TaskIOService
 
 export declare class TaskOrchestrator {
-  constructor(graph: OrchestratorTaskGraph, statics: Array<TaskStatic>, options: OrchestratorOptions, db: ExternalObject<NxDbConnection> | null, historyDb: ExternalObject<NxDbConnection> | null, cache: NxCache, hasher: TaskHasher | undefined | null, planner: HashPlanner | undefined | null, hashGraph: ExternalObject<TaskGraph> | null, host: (call: HostCall) => Promise<any>, registerTaskProcesses: boolean, tui?: AppLifeCycle | undefined | null, lifeCycles?: LifeCycles | undefined | null)
+  constructor(graph: TaskGraph, statics: Array<TaskStatic>, options: OrchestratorOptions, db: ExternalObject<NxDbConnection> | null, historyDb: ExternalObject<NxDbConnection> | null, cache: NxCache, hasher: TaskHasher | undefined | null, planner: HashPlanner | undefined | null, hashGraph: ExternalObject<TaskGraph> | null, host: (call: HostCall) => Promise<any>, registerTaskProcesses: boolean, tui?: AppLifeCycle | undefined | null, lifeCycles?: LifeCycles | undefined | null)
   init(): Promise<undefined>
   /** `run()`: init, the loops until done or stopped, then cleanup */
   run(discrete: number, continuous: number): Promise<RunOutcome>
@@ -424,7 +424,7 @@ export declare class TaskOrchestrator {
 }
 
 export declare class TasksSchedule {
-  constructor(graph: OrchestratorTaskGraph, probedProducers: Record<string, Array<string>>, facts: Array<ScheduleFacts>)
+  constructor(graph: TaskGraph, probedProducers: Record<string, Array<string>>, facts: Array<ScheduleFacts>)
   init(estimatedTaskTimings: Record<string, number>, projectDependencies: Record<string, number>): void
   /** The producers it held tasks back on, in order */
   scheduleNextTasks(batchMode: BatchMode, readinessElsewhere: Record<string, TaskReadiness>): Array<string>
@@ -1414,19 +1414,6 @@ export interface OrchestratorOptions {
   /** Absent under WASM, where invocations are not tracked */
   invocationRootPid?: number
   invocationAncestorPids: Array<number>
-}
-
-/**
- * A task graph with its task order kept: JS iterates `Object.keys(tasks)`, and
- * that order decides root order and every tie the scheduler breaks.
- */
-export interface OrchestratorTaskGraph {
-  tasks: Array<Task>
-  roots: Array<string>
-  /** Aligned with `tasks` */
-  dependencies: Array<Array<TaskGraphEdge>>
-  /** Aligned with `tasks` */
-  continuousDependencies: Array<Array<TaskGraphEdge>>
 }
 
 export interface OrchestratorTaskResult {

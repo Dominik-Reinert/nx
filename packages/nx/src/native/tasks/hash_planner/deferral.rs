@@ -306,7 +306,7 @@ mod tests {
         };
         let task_graph = TaskGraph {
             roots: vec![],
-            tasks,
+            tasks: tasks.into_iter().collect(),
             dependencies: edges(&[
                 ("web:build", &["web:codegen", "lib:build"]),
                 ("web:lint", &["lib:build"]),
@@ -407,7 +407,7 @@ mod tests {
         };
         let task_graph = TaskGraph {
             roots: vec![],
-            tasks: HashMap::from([
+            tasks: indexmap::IndexMap::from([
                 task("gradle:nested-output", &[]),
                 task("gradle:own-output", &[]),
                 task("gradle:holding-output", &[]),
