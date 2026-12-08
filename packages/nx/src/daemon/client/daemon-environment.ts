@@ -33,6 +33,7 @@ const DAEMON_ENV_VARS_EXCLUSIONS = new Set([
   'NX_FORKED_TASK_EXECUTOR',
   'NX_SET_CLI',
   'NX_INVOKED_BY_RUNNER',
+  'NX_INVOCATION_ANCESTORS',
   // NX_LOAD_DOT_ENV_FILES is intentionally NOT excluded: it must reach the
   // daemon so graph-time dotenv resolution honors the user's opt-out. It is
   // sent normalized rather than reflected — see normalizedLoadDotEnvFiles.
