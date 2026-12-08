@@ -1262,12 +1262,6 @@ export interface MetricsUpdate {
   metadata: Metadata
 }
 
-/**
- * `NX_NATIVE_EXPERIMENT=true` opts into native rewrites that are not the
- * default yet. The only reader of the variable. It ignores WASM: a feature
- * with no WASM build checks `IS_WASM` itself.
- */
-export declare function nativeExperimentEnabled(): boolean
 export interface NativeBatchExecutorInfo {
   hasBatchImplementation: boolean
   preferBatch: boolean
@@ -1322,6 +1316,13 @@ export interface NativeDynamicTask {
   id: string
   project: string
 }
+
+/**
+ * `NX_NATIVE_EXPERIMENT=true` opts into native rewrites that are not the
+ * default yet. The only reader of the variable. It ignores WASM: a feature
+ * with no WASM build checks `IS_WASM` itself.
+ */
+export declare function nativeExperimentEnabled(): boolean
 
 export interface NativeLifeCyclesOptions {
   /** Where `run.json` goes, and the command it records */
