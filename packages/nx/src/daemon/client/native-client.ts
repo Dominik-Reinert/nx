@@ -57,6 +57,11 @@ interface NativeErrorDetails {
   tail?: string;
 }
 
+type GraphListener = Parameters<
+  DaemonClient['registerProjectGraphRecomputationListener']
+>[0];
+type GraphListenerData = NonNullable<Parameters<GraphListener>[1]>;
+
 /**
  * The daemon client behind `NX_NATIVE_EXPERIMENT`. Messages are built by
  * `DaemonClient`; connecting, starting, reconnecting and subscribing happen in
@@ -64,6 +69,8 @@ interface NativeErrorDetails {
  */
 export class NativeDaemonClient extends DaemonClient {
   private native: NativeBinding | undefined;
+  private graphListeners = new Set<GraphListener>();
+  private graphSubscription: Promise<UnregisterCallback> | undefined;
 
   private binding(): NativeBinding {
     this.native ??= new NativeBinding(
@@ -137,16 +144,45 @@ export class NativeDaemonClient extends DaemonClient {
     );
   }
 
+  /**
+   * Every graph listener shares one native subscription, so a recomputed graph
+   * is copied out of Rust and parsed once, however many listeners there are.
+   */
   override async registerProjectGraphRecomputationListener(
-    callback: Parameters<
-      DaemonClient['registerProjectGraphRecomputationListener']
-    >[0]
+    callback: GraphListener
   ): Promise<UnregisterCallback> {
-    return this.subscribe(() =>
+    this.graphListeners.add(callback);
+    this.graphSubscription ??= this.subscribe(() =>
       this.binding().registerProjectGraphListener((event) =>
-        forward(event, callback)
+        forward<GraphListenerData>(event, (error, data) => {
+          for (const listener of [...this.graphListeners]) {
+            listener(error, data);
+          }
+        })
       )
     );
+    const subscription = this.graphSubscription;
+    let unsubscribe: UnregisterCallback;
+    try {
+      unsubscribe = await subscription;
+    } catch (e) {
+      this.graphListeners.delete(callback);
+      if (this.graphSubscription === subscription) {
+        this.graphSubscription = undefined;
+      }
+      throw e;
+    }
+    return () => {
+      if (
+        !this.graphListeners.delete(callback) ||
+        this.graphListeners.size > 0 ||
+        this.graphSubscription !== subscription
+      ) {
+        return;
+      }
+      this.graphSubscription = undefined;
+      unsubscribe();
+    };
   }
 
   private async subscribe(
@@ -192,6 +228,8 @@ export class NativeDaemonClient extends DaemonClient {
 
   override reset() {
     super.reset();
+    this.graphListeners = new Set();
+    this.graphSubscription = undefined;
     void this.native?.reset();
   }
 }
