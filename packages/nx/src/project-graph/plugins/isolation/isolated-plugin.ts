@@ -630,7 +630,8 @@ export class IsolatedPlugin implements LoadedNxPlugin {
             'createDependencies',
             depsCache,
             (trace) => {
-              if (stamp !== undefined) {
+              // A trace id means the result will be stored.
+              if (trace.traceId) {
                 depsCache.pinFileMap(ctx);
               }
               return this.sendRequest('createDependencies', {
