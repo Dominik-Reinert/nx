@@ -423,25 +423,6 @@ export declare class TaskOrchestrator {
   dispose(): void
 }
 
-export declare class TasksSchedule {
-  constructor(graph: TaskGraph, projectGraph: ExternalObject<ProjectGraph>, probedProducers: Record<string, Array<string>>, facts: Array<ScheduleFacts>)
-  init(estimatedTaskTimings: Record<string, number>): void
-  /** The producers it held tasks back on, in order */
-  scheduleNextTasks(batchMode: BatchMode, readinessElsewhere: Record<string, TaskReadiness>): Array<string>
-  markContinuousTaskStarted(taskId: string): void
-  markReady(taskId: string): void
-  markReadinessFailed(taskId: string): void
-  markReadinessPending(taskId: string): void
-  hasTasks(): boolean
-  complete(taskIds: Array<string>): void
-  scheduledTaskIds(): Array<string>
-  scheduledBatches(): Array<ScheduledBatch>
-  nextTask(filter?: (taskId: string) => boolean): string | null
-  nextBatch(): ScheduledBatch | null
-  incompleteTaskIds(): Array<string>
-  estimatedTaskTimings(): Record<string, number>
-}
-
 export declare class TerminalOutput {
   constructor(options: TerminalOutputOptions)
   /** `targets` is `formatTargetsAndProjects`' text, when there are tasks */
@@ -705,12 +686,6 @@ export interface BatchInfo {
 export interface BatchLog {
   batchId: string
   path: string
-}
-
-export interface BatchMode {
-  option?: boolean
-  envEnabled: boolean
-  envDisabled: boolean
 }
 
 export declare const enum BatchStatus {
@@ -1572,9 +1547,6 @@ export declare function registerDaemonProcess(pid: number): void
 /** A subprocess of the CLI, such as a plugin worker */
 export declare function registerMainCliSubprocess(pid: number, alias?: string | undefined | null): void
 
-/** Creates the task if it is new */
-export declare function registerTaskProcess(taskId: string, pid: number): void
-
 /**
  * Tells the pid subscribers, unless the task's `ultracache.mode` is `off`, and
  * registers the process for metrics either way: the opt-out covers reporting,
@@ -1633,6 +1605,7 @@ export interface RuntimeInput {
   runtime: string
 }
 
+/** A batch `nextBatch` hands JS */
 export interface ScheduledBatch {
   id: string
   executorName: string
@@ -1640,14 +1613,6 @@ export interface ScheduledBatch {
   dependencies: Array<Array<TaskGraphEdge>>
   continuousDependencies: Array<Array<TaskGraphEdge>>
   roots: Array<string>
-}
-
-/** What `TaskStatic` tells the schedule about a task */
-export interface ScheduleFacts {
-  hasBatchImplementation: boolean
-  preferBatch: boolean
-  batchInfoError?: string
-  hasReadyWhenConfig: boolean
 }
 
 /**
